@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(node -e:*)",
+      "Bash(code:*)",
+      "Bash(curl:*)",
+      "Bash(git init:*)"
+    ]
+  }
+}

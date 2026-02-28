@@ -1,0 +1,44 @@
+[
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\N8n-Cron_Jobs.xlsx",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Development\\Automation\\N8n-Cron_Jobs.xlsx",
+    "reason": "This spreadsheet likely tracks or manages cron jobs for the N8n automation platform.",
+    "timestamp": "2026-02-28T07:10:45.305Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\categories.csv",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Data\\categories.csv",
+    "reason": "This is a CSV file likely containing categorical data, suitable for a general data folder.",
+    "timestamp": "2026-02-28T07:10:45.756Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\SpotifySetup.exe",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Software\\Installers\\SpotifySetup.exe",
+    "reason": "This is an installer for the Spotify application, typically stored in a dedicated software folder.",
+    "timestamp": "2026-02-28T07:12:02.647Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\Dynamic QR Code_Integration Document v1.5.10 (For Merchants) 1.zip",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Documents\\Integration Guides\\QR Code\\Dynamic QR Code_Integration Document v1.5.10 (For Merchants) 1.zip",
+    "reason": "This is an integration document for merchants related to dynamic QR codes, packaged as a zip archive.",
+    "timestamp": "2026-02-28T07:12:02.979Z"
+  },
+  {
+    "action": "review",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\pwpe91-g.exe",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\_Review\\pwpe91-g.exe",
+    "reason": "This is an executable file with a generic name, found in a download-like folder, requiring user review to determine its purpose.",
+    "timestamp": "2026-02-28T07:12:04.150Z"
+  },
+  {
+    "action": "review",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\gcapi.dll",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\_Review\\gcapi.dll",
+    "reason": "This is a DLL file found in the downloads folder; its purpose is unclear and requires user review.",
+    "timestamp": "2026-02-28T07:12:04.392Z"
+  }
+]

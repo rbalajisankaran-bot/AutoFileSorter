@@ -2,10 +2,12 @@
   "name": "auto-file-sorter",
   "version": "1.0.0",
   "description": "AI-powered background agent that monitors folders and auto-organizes files using Gemini as the reasoning engine.",
-  "main": "src/index.js",
+  "main": "src/index.ts",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "start": "ts-node src/index.ts",
+    "dev": "ts-node --watch src/index.ts",
+    "build": "tsc",
+    "lint": "tsc --noEmit"
   },
   "keywords": [
     "file-sorter",
@@ -22,5 +24,13 @@
     "fs-extra": "^11.2.0",
     "mime-types": "^2.1.35",
     "node-notifier": "^10.0.1"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/mime-types": "^3.0.1",
+    "@types/node": "^25.3.2",
+    "@types/node-notifier": "^8.0.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   }
 }
