@@ -17,7 +17,8 @@ function env(key: string): string;
 function env(key: string, defaultValue: string): string;
 function env(key: string, defaultValue?: string): string {
     const value = process.env[key];
-    if (value !== undefined) return value;
+    // Treat empty strings as unset so defaults can kick in
+    if (value !== undefined && value !== '') return value;
     if (defaultValue !== undefined) return defaultValue;
     throw new Error(`Missing required environment variable: ${key}`);
 }
