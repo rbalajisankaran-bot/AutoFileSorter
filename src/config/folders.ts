@@ -2,8 +2,10 @@
  * Resolves and validates the list of folders to watch.
  *
  * Sources (in priority order):
- *   1. WATCH_FOLDERS from .env (comma-separated absolute paths)
- *   2. Sensible Windows defaults (Downloads, Desktop, Documents)
+ *   1. Explicit override (passed by the orchestrator on settings change)
+ *   2. Settings manager (persisted runtime settings)
+ *   3. WATCH_FOLDERS from .env (comma-separated absolute paths)
+ *   4. Sensible Windows defaults (Downloads, Desktop, Documents)
  *
  * Every path is checked for existence on startup. Non-existent paths
  * are logged as warnings and skipped — they won't crash the agent.
@@ -11,7 +13,7 @@
 
 import path from 'path';
 import fs from 'fs-extra';
-import config from './env';
+import { getSettings } from './settingsManager';
 import logger from '../utils/logger';
 
 /**
@@ -28,9 +30,17 @@ function getDefaults(): string[] {
 
 /**
  * Return an array of verified, absolute folder paths ready for the watcher.
+ * @param overrideFolders — optional explicit list (used on hot-reload from settings change)
  */
-export async function resolveWatchFolders(): Promise<string[]> {
-    const raw = config.watchFolders.length > 0 ? config.watchFolders : getDefaults();
+export async function resolveWatchFolders(overrideFolders?: string[]): Promise<string[]> {
+    let raw: string[];
+
+    if (overrideFolders && overrideFolders.length > 0) {
+        raw = overrideFolders;
+    } else {
+        const settings = getSettings();
+        raw = settings.watchFolders.length > 0 ? settings.watchFolders : getDefaults();
+    }
 
     const verified: string[] = [];
 
@@ -51,8 +61,9 @@ export async function resolveWatchFolders(): Promise<string[]> {
     }
 
     if (verified.length === 0) {
-        throw new Error('No valid watch folders found. Check WATCH_FOLDERS in your .env file.');
+        logger.warn('No valid watch folders found. Agent will start in standby mode.');
     }
 
     return verified;
 }
+

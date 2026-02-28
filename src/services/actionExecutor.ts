@@ -11,6 +11,7 @@
 import path from 'path';
 import fs from 'fs-extra';
 import config from '../config/env';
+import { getSettings } from '../config/settingsManager';
 import logger from '../utils/logger';
 import { ACTIONS, UNDO_LOG_PATH } from '../utils/constants';
 import { Decision, FileMetadata, ExecutionResult, UndoEntry } from '../types';
@@ -113,18 +114,21 @@ export async function execute(decision: Decision, metadata: FileMetadata): Promi
         return result;
     }
 
+    // Read current folder paths from settings (runtime-mutable via dashboard)
+    const settings = getSettings();
+
     // Resolve the actual target directory based on action type
     let targetDir: string;
     switch (action) {
         case ACTIONS.REVIEW:
-            targetDir = config.reviewFolder;
+            targetDir = settings.reviewFolder;
             break;
         case ACTIONS.QUARANTINE:
-            targetDir = config.quarantineFolder;
+            targetDir = settings.quarantineFolder;
             break;
         case ACTIONS.MOVE:
         case ACTIONS.COPY:
-            targetDir = path.join(config.sortDestination, destination);
+            targetDir = path.join(settings.sortDestination, destination);
             break;
         default:
             logger.error(`Unknown action "${action}" for file: ${sourcePath}`);

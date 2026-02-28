@@ -97,6 +97,15 @@ export interface AppConfig {
     apiPort: number;
 }
 
+// ── Runtime folder settings (mutable via dashboard) ────────────────
+
+export interface FolderSettings {
+    watchFolders: string[];
+    sortDestination: string;
+    reviewFolder: string;
+    quarantineFolder: string;
+}
+
 // ── Local rule shapes ──────────────────────────────────────────────
 
 export interface ExtensionRule {

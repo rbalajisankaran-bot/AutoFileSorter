@@ -18,6 +18,7 @@ import config from './config/env';
 import logger from './utils/logger';
 import { ACTIONS } from './utils/constants';
 import { resolveWatchFolders } from './config/folders';
+import { loadSettings, onWatchFoldersChange } from './config/settingsManager';
 import { startWatching, stopWatching, scanExistingFiles } from './watchers/folderWatcher';
 import { analyzeFile } from './services/fileAnalyzer';
 import { getDecision, getBatchDecisions } from './services/aiDecisionEngine';
@@ -209,37 +210,99 @@ async function processExistingFiles(folders: string[]): Promise<void> {
 
 /**
  * Boot the agent: validate config, resolve folders, start watchers.
+ * If no valid folders exist, enters standby mode (dashboard only).
  */
 async function start(): Promise<void> {
     logger.info('=== AI Auto File Sorter Agent ===');
     logger.info(`Mode: ${config.dryRun ? 'DRY-RUN (no files will be moved)' : 'LIVE'}`);
     logger.info(`AI model: ${config.geminiModel}`);
-    logger.info(`Sort destination: ${config.sortDestination}`);
     logger.info(`Notifications: ${config.notificationsEnabled ? 'ON' : 'OFF'}`);
     logger.info(`Local rules: ${config.localRules ? 'ON' : 'OFF'}`);
     logger.info(`Scan existing: ${config.scanExisting ? 'ON' : 'OFF'}`);
 
-    // Resolve and validate watch folders
-    const folders = await resolveWatchFolders();
-    logger.info(`Watching ${folders.length} folder(s): ${folders.join(', ')}`);
+    // Load persisted settings (overrides .env defaults for folder paths)
+    const settings = await loadSettings();
+    logger.info(`Sort destination: ${settings.sortDestination}`);
+
+    // Register hot-reload callback for when watch folders change via dashboard
+    onWatchFoldersChange(async (newFolders: string[]) => {
+        await restartWatchers(newFolders);
+    });
 
     // Initialize the file index database
     await initIndex();
     logger.info('File index ready.');
 
-    // Process existing files first (if enabled)
-    if (config.scanExisting) {
-        await processExistingFiles(folders);
-    }
-
-    // Start the live file watcher
-    logger.info(`Starting watcher on ${folders.length} folder(s)...`);
-    watcher = startWatching(folders, handleFileEvent);
-
-    // Start the search dashboard web server
+    // Start the search dashboard web server FIRST (always available)
     startServer();
 
-    notifyInfo(`Agent started — watching ${folders.length} folder(s).`);
+    // Resolve and validate watch folders
+    const folders = await resolveWatchFolders();
+
+    if (folders.length > 0) {
+        // Valid folders — start the agent normally
+        logger.info(`Watching ${folders.length} folder(s): ${folders.join(', ')}`);
+
+        // Process existing files first (if enabled)
+        if (config.scanExisting) {
+            await processExistingFiles(folders);
+        }
+
+        // Start the live file watcher
+        watcher = startWatching(folders, handleFileEvent);
+        notifyInfo(`Agent started — watching ${folders.length} folder(s).`);
+    } else {
+        // No valid folders — standby mode
+        logger.info('=== STANDBY MODE ===');
+        logger.info('No valid watch folders configured.');
+        logger.info(`Open http://localhost:${config.apiPort} and click ⚙️ to configure folder paths.`);
+        notifyInfo('Agent started in standby — configure folders via the dashboard.');
+    }
+}
+
+/**
+ * Returns whether the agent is actively watching folders.
+ */
+export function isAgentActive(): boolean {
+    return watcher !== null;
+}
+
+/**
+ * Restart (or start for the first time) the chokidar watcher on new folders.
+ */
+async function restartWatchers(newFolders: string[]): Promise<void> {
+    try {
+        // Wait for in-flight processing
+        const deadline = Date.now() + 3000;
+        while (processing.size > 0 && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+
+        // Stop the existing watcher (if any)
+        if (watcher) {
+            await stopWatching(watcher);
+            watcher = null;
+        }
+
+        // Resolve and validate new folders
+        const folders = await resolveWatchFolders(newFolders);
+
+        if (folders.length === 0) {
+            logger.warn('Settings saved but no valid watch folders found. Still in standby.');
+            notifyInfo('No valid watch folders — agent remains in standby.');
+            return;
+        }
+
+        logger.info(`Watcher starting on ${folders.length} folder(s): ${folders.join(', ')}`);
+
+        // Start a new watcher
+        watcher = startWatching(folders, handleFileEvent);
+
+        notifyInfo(`Watcher started — now watching ${folders.length} folder(s).`);
+    } catch (err) {
+        logger.error(`Failed to start/restart watchers: ${(err as Error).message}`);
+        notifyError(`Watcher start failed: ${(err as Error).message}`);
+    }
 }
 
 /**

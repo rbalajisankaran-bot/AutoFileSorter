@@ -1,5 +1,5 @@
 /**
- * API Routes — Express router with search and stats endpoints.
+ * API Routes — Express router with search, stats, and settings endpoints.
  */
 
 import { Router, Request, Response } from 'express';
@@ -10,6 +10,7 @@ import {
     searchByDateRange,
     getStats,
 } from '../services/fileIndex';
+import { getSettings, updateSettings } from '../config/settingsManager';
 import logger from '../utils/logger';
 
 const router = Router();
@@ -67,4 +68,65 @@ router.get('/stats', (_req: Request, res: Response) => {
     }
 });
 
+/**
+ * GET /api/settings
+ * Returns current folder settings.
+ */
+router.get('/settings', (_req: Request, res: Response) => {
+    try {
+        const settings = getSettings();
+        return res.json(settings);
+    } catch (err) {
+        logger.error(`Settings GET error: ${(err as Error).message}`);
+        return res.status(500).json({ error: 'Failed to get settings' });
+    }
+});
+
+/**
+ * POST /api/settings
+ * Update folder settings and persist to disk.
+ * Body: { watchFolders: string[], sortDestination: string, reviewFolder: string, quarantineFolder: string }
+ */
+router.post('/settings', async (req: Request, res: Response) => {
+    try {
+        const { watchFolders, sortDestination, reviewFolder, quarantineFolder } = req.body;
+
+        if (!watchFolders || !sortDestination || !reviewFolder || !quarantineFolder) {
+            return res.status(400).json({ error: 'All folder fields are required.' });
+        }
+
+        const updated = await updateSettings({
+            watchFolders: Array.isArray(watchFolders) ? watchFolders : [watchFolders],
+            sortDestination,
+            reviewFolder,
+            quarantineFolder,
+        });
+
+        return res.json({ success: true, settings: updated });
+    } catch (err) {
+        logger.error(`Settings POST error: ${(err as Error).message}`);
+        return res.status(400).json({ error: (err as Error).message });
+    }
+});
+
+/**
+ * GET /api/status
+ * Returns agent status (active or standby).
+ */
+router.get('/status', (_req: Request, res: Response) => {
+    try {
+        const { isAgentActive } = require('../index');
+        const active = isAgentActive();
+        return res.json({
+            status: active ? 'active' : 'standby',
+            message: active
+                ? 'Agent is actively watching folders.'
+                : 'Agent is in standby — configure folder paths in Settings.',
+        });
+    } catch (err) {
+        return res.json({ status: 'standby', message: 'Agent is starting up...' });
+    }
+});
+
 export default router;
+
