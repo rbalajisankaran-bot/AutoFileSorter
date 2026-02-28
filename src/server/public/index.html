@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoFileSorter — Search Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f0f14;
+      --bg-secondary: #1a1a24;
+      --bg-card: #22222e;
+      --bg-hover: #2a2a38;
+      --border: #2e2e3e;
+      --text-primary: #e8e8f0;
+      --text-secondary: #8888a0;
+      --text-muted: #5c5c74;
+      --accent: #6c5ce7;
+      --accent-glow: rgba(108, 92, 231, 0.3);
+      --green: #00d2a0;
+      --blue: #4facfe;
+      --orange: #f39c12;
+      --red: #ff6b6b;
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ── Header ──────────────────────────── */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-logo {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .header-status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--green);
+    }
+
+    .header-status::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* ── Stats Bar ───────────────────────── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      padding: 24px 32px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-top: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ── Search Section ──────────────────── */
+    .search-section {
+      padding: 0 32px 24px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      max-width: 800px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 16px 14px 48px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* ── Filters ─────────────────────────── */
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(108, 92, 231, 0.1);
+    }
+
+    /* ── Results ─────────────────────────── */
+    .results-section {
+      padding: 0 32px 32px;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .results-count {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .results-table th {
+      background: var(--bg-secondary);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-table td {
+      padding: 12px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .results-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .results-table tr:hover td {
+      background: var(--bg-hover);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-move { background: rgba(0, 210, 160, 0.15); color: var(--green); }
+    .badge-copy { background: rgba(79, 172, 254, 0.15); color: var(--blue); }
+    .badge-review { background: rgba(243, 156, 18, 0.15); color: var(--orange); }
+    .badge-quarantine { background: rgba(255, 107, 107, 0.15); color: var(--red); }
+    .badge-skip { background: rgba(88, 88, 120, 0.15); color: var(--text-secondary); }
+
+    .confidence-bar {
+      width: 60px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    .path-text {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: 'Consolas', monospace;
+    }
+
+    /* ── Categories sidebar ──────────────── */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 0;
+    }
+
+    .sidebar {
+      padding: 24px 24px 24px 0;
+    }
+
+    .sidebar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .sidebar-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .category-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .category-item:last-child { border-bottom: none; }
+    .category-item:hover { color: var(--accent); }
+
+    .category-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .category-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* ── Empty state ─────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state-text {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-hint {
+      font-size: 13px;
+    }
+
+    /* ── Loading ──────────────────────────── */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Responsive ──────────────────────── */
+    @media (max-width: 900px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .sidebar { padding: 0 32px 32px; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">AutoFileSorter</div>
+    <div class="header-subtitle">Search Dashboard</div>
+    <div class="header-status">Agent Running</div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Total Indexed</div>
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-sub" id="stat-date-range"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Categories</div>
+      <div class="stat-value" id="stat-categories">—</div>
+      <div class="stat-sub">unique folders</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">File Types</div>
+      <div class="stat-value" id="stat-extensions">—</div>
+      <div class="stat-sub">unique extensions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Top Category</div>
+      <div class="stat-value" id="stat-top-cat" style="font-size: 18px;">—</div>
+      <div class="stat-sub" id="stat-top-cat-count"></div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-section">
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="search-input" placeholder="Search files by name, category, tags..." autofocus>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="main-layout">
+    <!-- Results -->
+    <div class="results-section">
+      <div class="results-header">
+        <div class="results-count" id="results-count"></div>
+      </div>
+      <div id="results-container">
+        <div class="empty-state">
+          <div class="empty-state-icon">📂</div>
+          <div class="empty-state-text">Start typing to search your indexed files</div>
+          <div class="empty-state-hint">Search by filename, category, extension, or tags</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-title">Categories</div>
+        <div id="categories-list">
+          <div class="loading"><div class="spinner"></div>Loading...</div>
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="margin-top: 16px;">
+        <div class="sidebar-title">Extensions</div>
+        <div id="extensions-list">
+          <div class="loading"><div class="spinner"></div>Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '';
+    let debounceTimer = null;
+
+    // ── Fetch helpers ────────────────────────
+    async function fetchJSON(url) {
+      const res = await fetch(url);
+      return res.json();
+    }
+
+    // ── Format helpers ───────────────────────
+    function formatSize(bytes) {
+      if (!bytes) return '—';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+        + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getConfidenceColor(c) {
+      if (c >= 0.8) return '#00d2a0';
+      if (c >= 0.6) return '#4facfe';
+      if (c >= 0.4) return '#f39c12';
+      return '#ff6b6b';
+    }
+
+    function truncatePath(path, maxLen) {
+      if (!path || path.length <= maxLen) return path || '—';
+      return '...' + path.slice(-maxLen);
+    }
+
+    // ── Render results ───────────────────────
+    function renderResults(data) {
+      const container = document.getElementById('results-container');
+      const countEl = document.getElementById('results-count');
+
+      if (!data.files || data.files.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🔎</div>
+            <div class="empty-state-text">No files found</div>
+            <div class="empty-state-hint">Try a different search term or filter</div>
+          </div>`;
+        countEl.textContent = '0 results';
+        return;
+      }
+
+      countEl.textContent = `${data.totalCount} result${data.totalCount !== 1 ? 's' : ''}`;
+
+      let html = `
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Category</th>
+              <th>Action</th>
+              <th>Confidence</th>
+              <th>Size</th>
+              <th>Location</th>
+              <th>Sorted</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+      for (const f of data.files) {
+        const badgeClass = 'badge-' + (f.action || 'skip');
+        const confColor = getConfidenceColor(f.confidence);
+        const confPct = ((f.confidence || 0) * 100).toFixed(0);
+
+        html += `
+          <tr>
+            <td title="${f.fileName || ''}">
+              <strong>${f.fileName || '—'}</strong>
+              <br><span class="path-text">${f.extension || ''}</span>
+            </td>
+            <td>${f.category || '—'}</td>
+            <td><span class="badge ${badgeClass}">${f.action || '—'}</span></td>
+            <td>
+              <div class="confidence-bar">
+                <div class="confidence-fill" style="width:${confPct}%;background:${confColor}"></div>
+              </div>
+              ${confPct}%
+            </td>
+            <td>${formatSize(f.sizeBytes)}</td>
+            <td class="path-text" title="${f.currentPath || ''}">${truncatePath(f.currentPath, 40)}</td>
+            <td style="white-space:nowrap">${formatDate(f.sortedAt)}</td>
+          </tr>`;
+      }
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    // ── Search ───────────────────────────────
+    async function doSearch(query) {
+      const data = await fetchJSON(`${API_BASE}/api/search?q=${encodeURIComponent(query)}&limit=100`);
+      renderResults(data);
+    }
+
+    async function searchByExtension(ext) {
+      const data = await fetchJSON(`${API_BASE}/api/search?ext=${encodeURIComponent(ext)}&limit=100`);
+      renderResults(data);
+      document.getElementById('search-input').value = ext;
+    }
+
+    async function searchByCategory(cat) {
+      const data = await fetchJSON(`${API_BASE}/api/search?category=${encodeURIComponent(cat)}&limit=100`);
+      renderResults(data);
+      document.getElementById('search-input').value = cat;
+    }
+
+    // ── Load stats ───────────────────────────
+    async function loadStats() {
+      try {
+        const stats = await fetchJSON(`${API_BASE}/api/stats`);
+
+        document.getElementById('stat-total').textContent = stats.totalFiles || 0;
+        document.getElementById('stat-categories').textContent = Object.keys(stats.byCategory || {}).length;
+        document.getElementById('stat-extensions').textContent = Object.keys(stats.byExtension || {}).length;
+
+        // Date range
+        if (stats.oldestEntry && stats.newestEntry) {
+          document.getElementById('stat-date-range').textContent =
+            `${formatDate(stats.oldestEntry).split(' ')[0]} — ${formatDate(stats.newestEntry).split(' ')[0]}`;
+        }
+
+        // Top category
+        const cats = Object.entries(stats.byCategory || {}).sort((a, b) => b[1] - a[1]);
+        if (cats.length > 0) {
+          document.getElementById('stat-top-cat').textContent = cats[0][0];
+          document.getElementById('stat-top-cat-count').textContent = `${cats[0][1]} files`;
+        }
+
+        // Categories sidebar
+        const catList = document.getElementById('categories-list');
+        if (cats.length === 0) {
+          catList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">No data yet</div>';
+        } else {
+          catList.innerHTML = cats.map(([name, count]) => `
+            <div class="category-item" onclick="searchByCategory('${name.replace(/'/g, "\\'")}')">
+              <span class="category-name">${name}</span>
+              <span class="category-count">${count}</span>
+            </div>`).join('');
+        }
+
+        // Extensions sidebar
+        const exts = Object.entries(stats.byExtension || {}).sort((a, b) => b[1] - a[1]);
+        const extList = document.getElementById('extensions-list');
+        if (exts.length === 0) {
+          extList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">No data yet</div>';
+        } else {
+          extList.innerHTML = exts.slice(0, 15).map(([name, count]) => `
+            <div class="category-item" onclick="searchByExtension('${name}')">
+              <span class="category-name">${name}</span>
+              <span class="category-count">${count}</span>
+            </div>`).join('');
+        }
+
+        // Quick filter buttons
+        const filters = document.getElementById('filters');
+        const topExts = exts.slice(0, 6).map(e => e[0]);
+        filters.innerHTML = topExts.map(ext => `
+          <button class="filter-btn" onclick="searchByExtension('${ext}')">${ext}</button>
+        `).join('');
+
+      } catch (err) {
+        console.error('Failed to load stats:', err);
+      }
+    }
+
+    // ── Init ─────────────────────────────────
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => doSearch(e.target.value), 300);
+    });
+
+    // Load initial data
+    loadStats();
+    doSearch('');
+  </script>
+</body>
+</html>

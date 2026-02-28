@@ -41,6 +41,9 @@ const config: AppConfig = Object.freeze({
     logLevel: env('LOG_LEVEL', 'info'),
     notificationsEnabled: env('NOTIFICATIONS_ENABLED', 'true') === 'true',
     dryRun: env('DRY_RUN', 'false') === 'true',
+    scanExisting: env('SCAN_EXISTING', 'true') === 'true',
+    localRules: env('LOCAL_RULES', 'true') === 'true',
+    apiPort: parseInt(env('API_PORT', '3847'), 10),
 });
 
 export default config;

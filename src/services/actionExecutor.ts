@@ -14,6 +14,7 @@ import config from '../config/env';
 import logger from '../utils/logger';
 import { ACTIONS, UNDO_LOG_PATH } from '../utils/constants';
 import { Decision, FileMetadata, ExecutionResult, UndoEntry } from '../types';
+import { addToIndex, removeFromIndex } from './fileIndex';
 
 // ── Undo history helpers ───────────────────────────────────────────
 
@@ -163,6 +164,9 @@ export async function execute(decision: Decision, metadata: FileMetadata): Promi
                 reason,
                 timestamp: result.timestamp,
             });
+
+            // Add to search index
+            addToIndex(metadata, decision, finalPath);
         }
 
         logger.info(`${action.toUpperCase()}: "${metadata.fileName}" → ${finalPath}`);
@@ -191,6 +195,7 @@ export async function undoLast(): Promise<UndoEntry | null> {
     if (([ACTIONS.MOVE, ACTIONS.REVIEW, ACTIONS.QUARANTINE] as string[]).includes(last.action)) {
         try {
             await fs.move(last.destination, last.source);
+            removeFromIndex(last.destination);
             logger.info(`UNDO: moved "${path.basename(last.destination)}" back to ${last.source}`);
         } catch (err) {
             logger.error(`UNDO failed: ${(err as Error).message}`);
@@ -200,6 +205,7 @@ export async function undoLast(): Promise<UndoEntry | null> {
         // For copies, remove the copied file (the original was never touched)
         try {
             await fs.remove(last.destination);
+            removeFromIndex(last.destination);
             logger.info(`UNDO: removed copy at ${last.destination}`);
         } catch (err) {
             logger.error(`UNDO failed: ${(err as Error).message}`);

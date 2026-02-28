@@ -92,6 +92,9 @@ export interface AppConfig {
     logLevel: string;
     notificationsEnabled: boolean;
     dryRun: boolean;
+    scanExisting: boolean;
+    localRules: boolean;
+    apiPort: number;
 }
 
 // ── Local rule shapes ──────────────────────────────────────────────
@@ -105,6 +108,38 @@ export interface FilenamePattern {
     test: RegExp;
     destination: string;
     reason: string;
+}
+
+// ── File index (search/indexing) ───────────────────────────────────
+
+export interface IndexedFile {
+    id: number;
+    fileName: string;
+    extension: string;
+    mimeType: string;
+    sizeBytes: number;
+    category: string;
+    aiReason: string;
+    confidence: number;
+    originalPath: string;
+    currentPath: string;
+    action: Action;
+    sortedAt: string;
+    tags: string;
+}
+
+export interface SearchResult {
+    files: IndexedFile[];
+    totalCount: number;
+    query: string;
+}
+
+export interface IndexStats {
+    totalFiles: number;
+    byCategory: Record<string, number>;
+    byExtension: Record<string, number>;
+    oldestEntry: string | null;
+    newestEntry: string | null;
 }
 
 // ── File event callback ────────────────────────────────────────────

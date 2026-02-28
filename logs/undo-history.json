@@ -40,5 +40,75 @@
     "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\_Review\\gcapi.dll",
     "reason": "This is a DLL file found in the downloads folder; its purpose is unclear and requires user review.",
     "timestamp": "2026-02-28T07:12:04.392Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\ecompass(workflow).code-workspace",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Development\\VSCodeWorkspaces\\ecompass(workflow).code-workspace",
+    "reason": "This is a VS Code workspace configuration file.",
+    "timestamp": "2026-02-28T10:04:20.580Z"
+  },
+  {
+    "action": "review",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\h.html",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\_Review\\h.html",
+    "reason": "Generic HTML file with a non-descriptive name, requires user review.",
+    "timestamp": "2026-02-28T10:04:20.598Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\invoice.html",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Documents\\Invoices\\invoice.html",
+    "reason": "This HTML file appears to be an invoice based on its filename.",
+    "timestamp": "2026-02-28T10:04:20.626Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\management_sathibazar_dev.POSInvoiceBill.json",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Data\\BusinessRecords\\management_sathibazar_dev.POSInvoiceBill.json",
+    "reason": "This JSON file appears to contain business or invoice data.",
+    "timestamp": "2026-02-28T10:04:20.655Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\Microsoft Edge.lnk",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Shortcuts\\Applications\\Microsoft Edge.lnk",
+    "reason": "This is a Windows shortcut to the Microsoft Edge application.",
+    "timestamp": "2026-02-28T10:04:20.686Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\MongoDB Compass.lnk",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Shortcuts\\Applications\\MongoDB Compass.lnk",
+    "reason": "This is a Windows shortcut to the MongoDB Compass application.",
+    "timestamp": "2026-02-28T10:04:20.719Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\newWhatsappTemplate.json",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Development\\Templates\\newWhatsappTemplate.json",
+    "reason": "This JSON file appears to be a template, likely for development or configuration.",
+    "timestamp": "2026-02-28T10:04:20.750Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\new_bulk_upload.csv",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Data\\CSVs\\new_bulk_upload.csv",
+    "reason": "This CSV file is likely for data import or contains tabular data.",
+    "timestamp": "2026-02-28T10:04:20.778Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\NoSQLBooster for MongoDB.lnk",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Shortcuts\\Applications\\NoSQLBooster for MongoDB.lnk",
+    "reason": "This is a Windows shortcut to the NoSQLBooster for MongoDB application.",
+    "timestamp": "2026-02-28T10:04:20.805Z"
+  },
+  {
+    "action": "move",
+    "source": "C:\\Users\\balaji\\Downloads\\SorterTest\\Outlook (PWA).lnk",
+    "destination": "C:\\Users\\balaji\\Downloads\\SortedFiles\\Shortcuts\\Applications\\Outlook (PWA).lnk",
+    "reason": "This is a Windows shortcut to the Outlook PWA application.",
+    "timestamp": "2026-02-28T10:04:20.834Z"
   }
 ]
